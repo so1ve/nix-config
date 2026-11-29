@@ -26,7 +26,7 @@
         };
 
         # Avoid making the first proxy startup depend on downloading its GeoIP
-        # database through a proxy that is not running yet.
+        # and GeoSite databases through a proxy that is not running yet.
         systemd.services.mihomo = {
           # Mihomo can initialize its TUN and listeners before connectivity is
           # established.  Waiting for DHCP here only delays the whole desktop.
@@ -39,6 +39,7 @@
           restartTriggers = [ config.age.secrets.mihomo-config.file ];
           serviceConfig.BindReadOnlyPaths = [
             "${pkgs.dbip-country-lite.mmdb}:/var/lib/private/mihomo/Country.mmdb"
+            "${pkgs.v2ray-domain-list-community}/share/v2ray/geosite.dat:/var/lib/private/mihomo/geosite.dat"
           ];
         };
 
