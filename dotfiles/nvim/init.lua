@@ -974,39 +974,53 @@ local tsserver_language_settings = {
   },
 }
 
--- TODO: Refactor this
-local function uses_direct_typescript_7(project_root)
-  local package_json = vim.fs.joinpath(project_root, "node_modules", "typescript", "package.json")
-  local ok, lines = pcall(vim.fn.readfile, package_json)
+local tsc_7_cache = {}
 
-  if not ok then
+local function is_tsc_7(bin)
+  local exe = vim.fn.exepath(bin)
+  if exe == "" then
     return false
   end
 
-  local decoded, package = pcall(vim.json.decode, table.concat(lines, "\n"))
-  if not decoded or package.name ~= "typescript" then
-    return false
+  if tsc_7_cache[exe] == nil then
+    local out = vim.system({ exe, "--version" }, { text = true }):wait()
+    local version = vim.version.parse(out.stdout or "")
+    tsc_7_cache[exe] = out.code == 0 and version ~= nil and version.major >= 7
   end
 
-  return tonumber(package.version:match("^(%d+)")) >= 7
+  return tsc_7_cache[exe]
 end
 
-local default_typescript_root_dir
+local function resolve_tsc_7(root)
+  local pkg_path = vim.fs.joinpath(root, "node_modules", "typescript", "package.json")
+  local ok, lines = pcall(vim.fn.readfile, pkg_path)
+  if ok then
+    local decoded, pkg = pcall(vim.json.decode, table.concat(lines, "\n"))
+    local version = decoded and pkg.name == "typescript" and vim.version.parse(pkg.version or "")
+    if not (version and version.major >= 7) then
+      return nil
+    end
 
-local function typescript_root_dir(server_name, direct)
-  default_typescript_root_dir = default_typescript_root_dir or vim.lsp.config.vtsls.root_dir
-  local server_root_dir = vim.lsp.config[server_name].root_dir
+    local local_tsc = vim.fs.joinpath(root, "node_modules", ".bin", "tsc")
+    return vim.fn.executable(local_tsc) == 1 and local_tsc or "tsc"
+  end
+
+  for _, bin in ipairs({ "tsc", "tsgo" }) do
+    if is_tsc_7(bin) then
+      return bin
+    end
+  end
+end
+
+local base_ts_root_dir
+
+local function ts_root_dir(want_ts7)
+  base_ts_root_dir = base_ts_root_dir or vim.lsp.config.vtsls.root_dir
 
   return function(bufnr, on_dir)
-    default_typescript_root_dir(bufnr, function(project_root)
-      if uses_direct_typescript_7(project_root) ~= direct then
-        return
-      end
-
-      if direct then
-        server_root_dir(bufnr, on_dir)
-      else
-        on_dir(project_root)
+    base_ts_root_dir(bufnr, function(root)
+      if (resolve_tsc_7(root) ~= nil) == want_ts7 then
+        on_dir(root)
       end
     end)
   end
@@ -1250,7 +1264,15 @@ local servers = {
   },
   tsc = function()
     return {
-      root_dir = typescript_root_dir("tsc", true),
+      cmd = function(dispatchers, client_config)
+        local bin = client_config.root_dir and resolve_tsc_7(client_config.root_dir) or "tsc"
+        return vim.lsp.rpc.start({ bin, "--lsp", "--stdio" }, dispatchers, {
+          cwd = client_config.cmd_cwd or client_config.root_dir,
+          env = client_config.cmd_env,
+          detached = client_config.detached,
+        })
+      end,
+      root_dir = ts_root_dir(true),
     }
   end,
   vtsls = function()
@@ -1264,7 +1286,7 @@ local servers = {
         "typescript.tsx",
         "vue",
       },
-      root_dir = typescript_root_dir("vtsls", false),
+      root_dir = ts_root_dir(false),
       settings = {
         complete_function_calls = true,
         vtsls = {
