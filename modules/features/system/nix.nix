@@ -42,6 +42,12 @@ in
         default = { };
         description = "Native nix.settings values overriding the feature defaults.";
       };
+
+      daemonEnvironment = lib.mkOption {
+        type = lib.types.attrsOf lib.types.str;
+        default = { };
+        description = "Environment variables passed to nix-daemon.";
+      };
     };
 
     nixos =
@@ -79,6 +85,8 @@ in
         };
 
         system.extraDependencies = lib.optionals settings.keepFlakeInputs flakeInputs;
+
+        systemd.services.nix-daemon.environment = settings.daemonEnvironment;
 
         nixpkgs.config.allowUnfree = true;
       };
