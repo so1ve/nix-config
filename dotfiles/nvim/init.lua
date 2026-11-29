@@ -609,10 +609,28 @@ vim.env.PRETTIERD_LOCAL_PRETTIER_ONLY = "1"
 
 local prettier = { "prettierd", "prettier", stop_after_first = true }
 local deno_root_markers = { "deno.json", "deno.jsonc", "deno.lock" }
+local bun_root_markers = { "bun.lock", "bun.lockb", "bunfig.toml" }
+local prettier_root_markers = {
+  ".prettierrc",
+  ".prettierrc.json",
+  ".prettierrc.yml",
+  ".prettierrc.yaml",
+  ".prettierrc.js",
+  ".prettierrc.cjs",
+  ".prettierrc.mjs",
+  "prettier.config.js",
+  "prettier.config.cjs",
+  "prettier.config.mjs",
+  "prettier.config.ts",
+}
 
-local function deno_or_prettier(bufnr)
+local function web_formatter(bufnr)
   if vim.fs.root(bufnr, deno_root_markers) then
     return { "deno_fmt" }
+  end
+
+  if vim.fs.root(bufnr, bun_root_markers) and not vim.fs.root(bufnr, prettier_root_markers) then
+    return { "bun_fmt" }
   end
 
   return prettier
@@ -625,26 +643,31 @@ load_plugins("later", "conform.nvim", function()
     },
     formatters_by_ft = {
       cabal = { "cabal_fmt" },
-      css = deno_or_prettier,
+      css = web_formatter,
       fish = { "fish_indent" },
       haskell = { "fourmolu" },
-      html = deno_or_prettier,
-      javascript = deno_or_prettier,
-      javascriptreact = deno_or_prettier,
-      json = deno_or_prettier,
-      jsonc = deno_or_prettier,
+      html = web_formatter,
+      javascript = web_formatter,
+      javascriptreact = web_formatter,
+      json = web_formatter,
+      jsonc = web_formatter,
       lua = { "stylua" },
       nix = { "nixfmt" },
       ps1 = { lsp_format = "never" },
       python = { "ruff_organize_imports", "ruff_format" },
-      scss = deno_or_prettier,
+      scss = web_formatter,
       toml = prettier,
-      typescript = deno_or_prettier,
-      typescriptreact = deno_or_prettier,
+      typescript = web_formatter,
+      typescriptreact = web_formatter,
       vue = prettier,
-      yaml = deno_or_prettier,
+      yaml = web_formatter,
     },
     formatters = {
+      bun_fmt = {
+        command = "bun",
+        args = { "fmt", "--no-script", "--stdin-filepath", "$FILENAME" },
+        cwd = require("conform.util").root_file(bun_root_markers),
+      },
       deno_fmt = {
         cwd = require("conform.util").root_file(deno_root_markers),
       },
