@@ -1141,11 +1141,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795593615,
-        "narHash": "sha256-8Xs2oUbjLXyxWYSeHm/HXNMmgHpT8isfkqqPYafYlhM=",
+        "lastModified": 1796144488,
+        "narHash": "sha256-IM1IrW7iskEcx2Bvv3TP2KOiBFgqYDObLGXWnhj+22k=",
         "owner": "so1ve",
         "repo": "relvi",
-        "rev": "6e463f3a2c5de707476b29b4f05e9a550bab35ab",
+        "rev": "51cd7299c37e0c7d064338ef61fe6bfa41754cc7",
         "type": "github"
       },
       "original": {
