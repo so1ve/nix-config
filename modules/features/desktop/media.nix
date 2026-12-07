@@ -16,6 +16,11 @@
             alsa.enable = true;
             alsa.support32Bit = true;
             pulse.enable = true;
+            wireplumber.extraConfig."50-bluetooth-no-autoswitch" = {
+              "wireplumber.settings" = {
+                "bluetooth.autoswitch-to-headset-profile" = false;
+              };
+            };
           };
         };
 
