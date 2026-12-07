@@ -204,6 +204,7 @@ vim.pack.add({
   gh("so1ve/tiny-age.nvim"),
   gh("so1ve/tiny-gitignore.nvim"),
   gh("so1ve/tiny-gitref.nvim"),
+  gh("so1ve/tiny-image.nvim"),
   gh("so1ve/tiny-comment.nvim"),
   gh("so1ve/tiny-md.nvim"),
   { src = gh("so1ve/codesnap.nvim"), version = "v3.0.0-beta.1" },
@@ -2079,7 +2080,7 @@ end, { desc = "Select refactor" })
 require("snacks").setup({
   bigfile = {},
   quickfile = {},
-  image = {},
+  image = { enabled = false },
   picker = {
     layout = {
       layout = {
@@ -2175,6 +2176,33 @@ map("n", "<leader>fq", "<cmd>silent vimgrep //gj % | Trouble qflist open focus=t
 map("n", "<leader>nh", function()
   Snacks.picker.notifications()
 end, { desc = "Notification history" })
+
+-- #############################
+-- # Tiny Image                #
+-- #############################
+
+load_plugins("now", { "tiny-image.nvim" }, function()
+  local tiny_image = require("tiny-image")
+  tiny_image.setup()
+  map("n", "<leader>ip", function()
+    tiny_image.preview()
+  end, { desc = "Toggle image preview" })
+  map("n", "<leader>ih", tiny_image.hover, { desc = "Preview image at cursor" })
+  map("n", "<leader>it", tiny_image.toggle_inline, { desc = "Toggle inline document images" })
+  map("n", "<leader>io", function()
+    tiny_image.open_external()
+  end, { desc = "Open image in external viewer" })
+  map("n", "<leader>id", function()
+    tiny_image.diff()
+  end, { desc = "Compare side-by-side images" })
+  autocmd("PackChanged", {
+    callback = function(ev)
+      if ev.data.spec.name == "tiny-image.nvim" and (ev.data.kind == "install" or ev.data.kind == "update") then
+        tiny_image.download()
+      end
+    end,
+  })
+end)
 
 -- #############################
 -- # Git                       #

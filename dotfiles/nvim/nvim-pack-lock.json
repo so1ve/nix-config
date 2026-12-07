@@ -138,6 +138,10 @@
       "rev": "16343a4abcf6b3d06f14c0e95a4d191a764ad02c",
       "src": "https://github.com/so1ve/tiny-gitref.nvim"
     },
+    "tiny-image.nvim": {
+      "rev": "24fe881be5e2a12338c96ea4864feb13cce5224f",
+      "src": "https://github.com/so1ve/tiny-image.nvim"
+    },
     "tiny-md.nvim": {
       "rev": "95458a65be8317f4295412ab3be21de701a31092",
       "src": "https://github.com/so1ve/tiny-md.nvim"
