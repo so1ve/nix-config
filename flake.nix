@@ -65,10 +65,7 @@
       url = "github:cloudflare/skills";
       flake = false;
     };
-    codex-desktop = {
-      url = "github:ilysenko/codex-desktop-linux";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    codex-desktop.url = "github:ilysenko/codex-desktop-linux";
     deploy-rs = {
       url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -81,10 +78,7 @@
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    firn = {
-      url = "github:so1ve/firn";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    firn.url = "github:so1ve/firn";
     flake-file.url = "github:denful/flake-file";
     ghostty-cursor-shaders = {
       url = "github:sahaj-b/ghostty-cursor-shaders";
@@ -130,10 +124,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     quadlet-nix.url = "github:mirkolenz/quadlet-nix/v1";
-    relvi = {
-      url = "github:so1ve/relvi";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    relvi.url = "github:so1ve/relvi";
     smart-splits-backend-herdr = {
       url = "github:adriankarlen/smart-splits-backend-herdr";
       flake = false;
@@ -147,10 +138,7 @@
       url = "git+ssh://git@github.com/so1ve/ugoku";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    uptarn = {
-      url = "github:so1ve/uptarn";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    uptarn.url = "github:so1ve/uptarn";
     waydroid-script = {
       url = "github:casualsnek/waydroid_script/4a50dabd97fcb632a608b1421105258862a5b994";
       inputs.nixpkgs.follows = "nixpkgs";

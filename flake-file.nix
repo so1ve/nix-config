@@ -39,10 +39,7 @@ in
 
       latchshot.url = "github:so1ve/latchshot";
 
-      relvi = {
-        url = "github:so1ve/relvi";
-        inputs.nixpkgs.follows = "nixpkgs";
-      };
+      relvi.url = "github:so1ve/relvi";
 
       biternet = {
         url = "github:bitoolkit/biternet";
@@ -80,15 +77,9 @@ in
         flake = false;
       };
 
-      firn = {
-        url = "github:so1ve/firn";
-        inputs.nixpkgs.follows = "nixpkgs";
-      };
+      firn.url = "github:so1ve/firn";
 
-      uptarn = {
-        url = "github:so1ve/uptarn";
-        inputs.nixpkgs.follows = "nixpkgs";
-      };
+      uptarn.url = "github:so1ve/uptarn";
 
       deploy-rs = {
         url = "github:serokell/deploy-rs";
@@ -105,10 +96,7 @@ in
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
-      codex-desktop = {
-        url = "github:ilysenko/codex-desktop-linux";
-        inputs.nixpkgs.follows = "nixpkgs";
-      };
+      codex-desktop.url = "github:ilysenko/codex-desktop-linux";
 
       claude-desktop-extra = {
         url = "github:patrickjaja/claude-desktop-extra";
