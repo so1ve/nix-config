@@ -1227,11 +1227,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796735908,
-        "narHash": "sha256-u9qGv5H/LIHgEMOBVfeO2/d9WApIVliZtO3TIrkleig=",
+        "lastModified": 1796736527,
+        "narHash": "sha256-OH2B5SoBLfajX5ws14aElT+meQp3lgBjDMtGCPnC5cw=",
         "owner": "so1ve",
         "repo": "nur-packages",
-        "rev": "e21bff75526882d88e6fa4cad7903230d14a7e89",
+        "rev": "eee2a2230693440b5b159b67c0e5c38eafc646f5",
         "type": "github"
       },
       "original": {
