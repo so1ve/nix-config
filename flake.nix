@@ -20,7 +20,7 @@
   nixConfig = {
     extra-substituters = [
       "https://cache.so1ve.dev"
-      "https://cache.lantian.pub/lantian"
+      "https://cache.lantian.pub/lantian?priority=60"
       "https://cache.numtide.com?priority=50"
       "https://codex-desktop-linux.cachix.org"
       "https://nix-community.cachix.org"
@@ -52,7 +52,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     biternet-go.url = "github:bitoolkit/biternet-go";
-    bootvine.url = "git+https://codeberg.org/wvhulle/bootvine";
+    bootvine.follows = "so1ve/bootvine";
     chrome-url-router = {
       url = "github:so1ve/chrome-url-router";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -124,7 +124,7 @@
       url = "github:nix-community/NixOS-WSL/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.follows = "so1ve/nixpkgs";
     noctalia-greeter = {
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";

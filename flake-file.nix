@@ -18,14 +18,14 @@ in
     nixConfig = config.ray.registry.nixCacheSettings;
 
     inputs = {
-      nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+      nixpkgs.follows = "so1ve/nixpkgs";
 
       nix-repin = {
         url = "github:so1ve/nix-repin";
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
-      bootvine.url = "git+https://codeberg.org/wvhulle/bootvine";
+      bootvine.follows = "so1ve/bootvine";
 
       nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 

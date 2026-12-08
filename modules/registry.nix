@@ -4,7 +4,7 @@
       extra-substituters = [
         "https://cache.so1ve.dev"
         # "https://cache.xinux.uz"
-        "https://cache.lantian.pub/lantian"
+        "https://cache.lantian.pub/lantian?priority=60"
         "https://cache.numtide.com?priority=50"
         "https://codex-desktop-linux.cachix.org"
         "https://nix-community.cachix.org"
