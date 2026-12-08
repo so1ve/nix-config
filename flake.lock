@@ -1234,11 +1234,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796721082,
-        "narHash": "sha256-Rg9Mq8Rhb+2UddjM+Gi94PcaSWSaw4b7gmKKYSAFy94=",
+        "lastModified": 1796734829,
+        "narHash": "sha256-zPtAOvGu7fU/yVvwu1AppMb09wzCz7FGiv3XM8uiSrU=",
         "owner": "so1ve",
         "repo": "nur-packages",
-        "rev": "2d9600df05808320d85e55f895ba839d5c63ed85",
+        "rev": "20043110a66dbed1848b5ad880c78ff3a19ef836",
         "type": "github"
       },
       "original": {

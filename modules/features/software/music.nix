@@ -14,6 +14,13 @@
         home.packages = [ pkgs.so1ve.alger-music-player ];
       };
 
+    "software/cirrus-music".home =
+      _:
+      { pkgs, ... }:
+      {
+        home.packages = [ pkgs.so1ve.cirrus-music ];
+      };
+
     "software/yesplaymusic".home =
       _:
       { pkgs, ... }:
