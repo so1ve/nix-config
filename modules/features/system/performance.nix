@@ -1,10 +1,18 @@
 {
   ray.features."system/performance" = {
     nixos = _: {
-      boot.kernel.sysctl = {
-        "vm.swappiness" = 60;
-        "vm.page-cluster" = 0;
-        "vm.vfs_cache_pressure" = 100;
+      boot = {
+        kernelParams = [
+          "zswap.enabled=1"
+          "zswap.compressor=zstd"
+          "zswap.max_pool_percent=20"
+          "zswap.shrinker_enabled=1"
+        ];
+        kernel.sysctl = {
+          "vm.swappiness" = 60;
+          "vm.page-cluster" = 0;
+          "vm.vfs_cache_pressure" = 100;
+        };
       };
 
       services.scx-loader = {
@@ -18,13 +26,6 @@
       systemd.settings.Manager = {
         DefaultTimeoutStartSec = "15s";
         DefaultTimeoutStopSec = "10s";
-      };
-
-      zramSwap = {
-        enable = true;
-        algorithm = "zstd";
-        memoryPercent = 100;
-        priority = 100;
       };
     };
   };
