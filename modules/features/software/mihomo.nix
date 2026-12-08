@@ -25,8 +25,6 @@
           webui = pkgs.zashboard;
         };
 
-        # Avoid making the first proxy startup depend on downloading its GeoIP
-        # and GeoSite databases through a proxy that is not running yet.
         systemd.services.mihomo = {
           # Mihomo can initialize its TUN and listeners before connectivity is
           # established.  Waiting for DHCP here only delays the whole desktop.
@@ -37,10 +35,6 @@
           # Mihomo boots before DHCP/RA assigns a global IPv6 address.
           environment.SKIP_SYSTEM_IPV6_CHECK = "1";
           restartTriggers = [ config.age.secrets.mihomo-config.file ];
-          serviceConfig.BindReadOnlyPaths = [
-            "${pkgs.dbip-country-lite.mmdb}:/var/lib/private/mihomo/Country.mmdb"
-            "${pkgs.v2ray-domain-list-community}/share/v2ray/geosite.dat:/var/lib/private/mihomo/geosite.dat"
-          ];
         };
 
         # Use systemd-resolved for Split DNS so Tailscale MagicDNS (~*.ts.net)
