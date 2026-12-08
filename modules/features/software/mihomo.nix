@@ -43,6 +43,25 @@
           ];
         };
 
+        # Use systemd-resolved for Split DNS so Tailscale MagicDNS (~*.ts.net)
+        # resolves directly over tailscale0 while all other queries go to Mihomo.
+        services.resolved = {
+          enable = true;
+          settings.Resolve = {
+            DNS = [ "127.0.0.1:1053" ];
+            FallbackDNS = [ ];
+            Domains = [ "~." ];
+            DNSSEC = false;
+            Cache = false;
+            LLMNR = false;
+            MulticastDNS = false;
+          };
+        };
+
+        # Keep NetworkManager from pushing DHCP DNS servers into systemd-resolved
+        # so non-Tailscale queries always flow through Mihomo's fake-ip resolver.
+        networking.networkmanager.dns = lib.mkForce "none";
+
         # Strict reverse-path filtering can reject traffic routed through the
         # TUN interface.
         networking.firewall.checkReversePath = "loose";
