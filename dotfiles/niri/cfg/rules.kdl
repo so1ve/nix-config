@@ -127,6 +127,7 @@ window-rule {
 
 window-rule {
     match app-id=r#"^AlgerMusicPlayer$"#
+    match app-id=r#"^com\.guang233\.Cirrus$"#
 
     open-on-workspace "music"
 }
