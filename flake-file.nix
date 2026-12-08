@@ -96,7 +96,10 @@ in
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
-      codex-desktop.url = "github:ilysenko/codex-desktop-linux";
+      codex-desktop = {
+        url = "github:ilysenko/codex-desktop-linux";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
 
       claude-desktop-extra = {
         url = "github:patrickjaja/claude-desktop-extra";
