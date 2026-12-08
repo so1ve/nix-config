@@ -36,7 +36,7 @@
       }:
       {
         xdg.configFile."noctalia".source =
-          # if featureEnabled "desktop/we-layerd" || featureEnabled "desktop/waywallen" then
+          # if featureEnabled "desktop/waywallen" then
           #   pkgs.linkFarm "noctalia-config" {
           #     assets = mkDotfilesSource "noctalia/assets";
           #     "config.toml" = mkDotfilesSource "noctalia/config.toml";

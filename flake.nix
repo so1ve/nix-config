@@ -155,14 +155,6 @@
       url = "github:casualsnek/waydroid_script/4a50dabd97fcb632a608b1421105258862a5b994";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    we-layerd = {
-      url = "github:Aromatic05/we-layerd/v0.2.10";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    wowtype = {
-      url = "github:Gloridust/WowType/v0.7.14";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     yanhekit = {
       url = "github:bitoolkit/yanhekit";
       flake = false;

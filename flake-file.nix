@@ -171,16 +171,6 @@ in
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
-      we-layerd = {
-        url = "github:Aromatic05/we-layerd/v0.2.10";
-        inputs.nixpkgs.follows = "nixpkgs";
-      };
-
-      wowtype = {
-        url = "github:Gloridust/WowType/v0.7.14";
-        inputs.nixpkgs.follows = "nixpkgs";
-      };
-
       neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
 
       waydroid-script = {
