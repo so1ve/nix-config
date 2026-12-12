@@ -79,10 +79,7 @@ in
 
       firn.url = "github:so1ve/firn";
 
-      mx2tg = {
-        url = "github:so1ve/mx2tg";
-        inputs.nixpkgs.follows = "nixpkgs";
-      };
+      mx2tg.url = "github:so1ve/mx2tg";
 
       uptarn.url = "github:so1ve/uptarn";
 
