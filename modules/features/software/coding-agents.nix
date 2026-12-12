@@ -61,63 +61,66 @@
         };
     };
 
-    "software/agent-skills".home =
-      _:
-      {
-        featureEnabled,
-        inputs,
-        pkgs,
-        ...
-      }:
-      {
-        imports = [ inputs.agent-skills.homeManagerModules.default ];
+    "software/agent-skills" = {
+      requires.allOf = [ "software/uv" ];
 
-        home.packages = [
-          pkgs.uv
-          # the command the ugoku skills run
-          inputs.ugoku.packages.${pkgs.stdenv.hostPlatform.system}.default
-        ];
+      home =
+        _:
+        {
+          featureEnabled,
+          inputs,
+          pkgs,
+          ...
+        }:
+        {
+          imports = [ inputs.agent-skills.homeManagerModules.default ];
 
-        programs.agent-skills = {
-          enable = true;
-          sources = {
-            cloudflare = {
-              input = "cloudflare-skills";
-              subdir = "skills";
+          home.packages = [
+            # the command the ugoku skills run
+            inputs.ugoku.packages.${pkgs.stdenv.hostPlatform.system}.default
+          ];
+
+          programs.agent-skills = {
+            enable = true;
+            sources = {
+              cloudflare = {
+                input = "cloudflare-skills";
+                subdir = "skills";
+              };
+              yanhekit = {
+                input = "yanhekit";
+                subdir = "skills";
+              };
+              ugoku = {
+                input = "ugoku";
+                subdir = "skills";
+              };
+              local = {
+                path = ../../../dotfiles/agents/skills;
+                filter.maxDepth = 1;
+              };
             };
-            yanhekit = {
-              input = "yanhekit";
-              subdir = "skills";
-            };
-            ugoku = {
-              input = "ugoku";
-              subdir = "skills";
-            };
-            local = {
-              path = ../../../dotfiles/agents/skills;
-              filter.maxDepth = 1;
-            };
-          };
-          skills.enableAll = true;
-          targets = {
-            agents = {
-              enable = true;
-              dest = ".agents/skills";
-              structure = "link";
-            };
-            claude = {
-              enable = true;
-              dest = ".claude/skills";
-              structure = "link";
-            };
-            antigravity = {
-              enable = featureEnabled "software/antigravity";
-              dest = ".gemini/config/skills";
-              structure = "link";
+            skills.enableAll = true;
+            targets = {
+              agents = {
+                enable = true;
+                dest = ".agents/skills";
+                structure = "link";
+              };
+              claude = {
+                enable = true;
+                dest = ".claude/skills";
+                structure = "link";
+              };
+              antigravity = {
+                enable = featureEnabled "software/antigravity";
+                dest = ".gemini/config/skills";
+                structure = "link";
+              };
             };
           };
         };
-      };
+    };
 
     "software/codex".home =
       _:
