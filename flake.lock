@@ -732,6 +732,26 @@
         "type": "github"
       }
     },
+    "mx2tg": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797098736,
+        "narHash": "sha256-vMouhdINwNl9seSN4sJdN3BKSxspuZTD+nyqztjV8ak=",
+        "owner": "so1ve",
+        "repo": "mx2tg",
+        "rev": "bbfa9c695b9e5b56fd3f164dcd5a152db2098b3b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "so1ve",
+        "repo": "mx2tg",
+        "type": "github"
+      }
+    },
     "neovim-nightly-overlay": {
       "inputs": {
         "flake-parts": "flake-parts_3",
@@ -1203,6 +1223,7 @@
         "latchshot": "latchshot",
         "linuxqq-wayland-fix": "linuxqq-wayland-fix",
         "llm-agents": "llm-agents",
+        "mx2tg": "mx2tg",
         "neovim-nightly-overlay": "neovim-nightly-overlay",
         "nix-alien": "nix-alien",
         "nix-cachyos-kernel": "nix-cachyos-kernel",

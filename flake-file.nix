@@ -79,6 +79,11 @@ in
 
       firn.url = "github:so1ve/firn";
 
+      mx2tg = {
+        url = "github:so1ve/mx2tg";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
       uptarn.url = "github:so1ve/uptarn";
 
       deploy-rs = {
