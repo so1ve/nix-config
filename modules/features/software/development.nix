@@ -66,6 +66,9 @@
           settings.mux_delay = 30;
         };
 
+        # The prompt hook checks for cached environments in the parent shell, outside the wrapper.
+        home.sessionVariables.DIRENV_INSTANT_USE_CACHE = "0";
+
         xdg.configFile = {
           "direnv/direnv.toml".text = ''
             [global]
