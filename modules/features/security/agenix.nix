@@ -11,7 +11,7 @@
         imports = [ inputs.agenix.nixosModules.default ];
 
         nixpkgs.overlays = [
-          (import ../../../pkgs/age-overlay.nix)
+          inputs.so1ve.overlays.age
           inputs.agenix.overlays.default
         ];
 

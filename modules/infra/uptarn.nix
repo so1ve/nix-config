@@ -9,7 +9,7 @@ let
   inherit (lib) mkOption types;
 
   system = "x86_64-linux";
-  pkgs = inputs.nixpkgs.legacyPackages.${system}.extend (import ../../pkgs/age-overlay.nix);
+  pkgs = inputs.nixpkgs.legacyPackages.${system};
   cfg = config.ray.uptarn;
 
   nodeType = types.submodule {
@@ -274,7 +274,7 @@ let
       cfg.package
       pkgs.coreutils
       pkgs.gnused
-      pkgs.age
+      inputs.so1ve.packages.${system}.age
     ];
     text = ''
       set -euo pipefail

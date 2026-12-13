@@ -1306,11 +1306,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796736527,
-        "narHash": "sha256-OH2B5SoBLfajX5ws14aElT+meQp3lgBjDMtGCPnC5cw=",
+        "lastModified": 1797168369,
+        "narHash": "sha256-j7lZGCMlqe97+hVG/9mz7WUgdCUMZdKHMfk8ccT+LTI=",
         "owner": "so1ve",
         "repo": "nur-packages",
-        "rev": "eee2a2230693440b5b159b67c0e5c38eafc646f5",
+        "rev": "725c77cd44421484473d1fd094032e69d5bb4add",
         "type": "github"
       },
       "original": {
