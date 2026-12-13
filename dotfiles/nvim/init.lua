@@ -235,6 +235,8 @@ vim.pack.add({
   gh("so1ve/code-action-menu.nvim"),
   gh("so1ve/noicelet.nvim"),
   gh("so1ve/panels.nvim"),
+  gh("nvzone/volt"),
+  gh("nvzone/menu"),
 }, { confirm = false, load = false })
 
 local smart_splits = require("smart-splits")
@@ -2442,6 +2444,320 @@ end, { desc = "Loclist" })
 map("n", "<leader>xq", function()
   require("panels").open("trouble.qflist", "Trouble qflist toggle")
 end, { desc = "Quickfix" })
+
+-- #############################
+-- # Context Menu              #
+-- #############################
+
+local menu_ready = false
+
+local function schedule_action(fn)
+  return function()
+    vim.schedule(fn)
+  end
+end
+
+local function schedule_keys(keys, mode)
+  return schedule_action(function()
+    vim.api.nvim_feedkeys(vim.keycode(keys), mode or "m", false)
+  end)
+end
+
+local function ensure_menu()
+  if menu_ready then
+    return
+  end
+
+  menu_ready = true
+  vim.cmd.packadd("volt")
+  vim.cmd.packadd("menu")
+  -- Preserve colors/undefined.lua highlights instead of letting volt overwrite Ex* groups.
+  package.loaded["volt.highlights"] = true
+
+  -- Replace nvzone/menu's auto_close <LeftMouse> handler:
+  -- 1. Mapping <LeftMouse> to Lua prevents volt's vim.on_key from seeing unmapped <LeftMouse>,
+  --    so dispatch menu item clicks directly via volt.state without running `normal! <LeftMouse>`.
+  -- 2. Skipping `normal! <LeftMouse>` prevents click-through onto the buffer underneath
+  --    (which otherwise moves the cursor and closes hover/diagnostic floats).
+  require("menu.mappings").auto_close = function()
+    map("n", "<LeftMouse>", function()
+      local state = require("menu.state")
+      local menu_buf = state.bufids[1]
+      if not menu_buf then
+        pcall(vim.keymap.del, "n", "<LeftMouse>")
+        return
+      end
+
+      local pos = vim.fn.getmousepos()
+      local clicked_win = pos.winid
+      local clicked_buf = clicked_win > 0
+          and vim.api.nvim_win_is_valid(clicked_win)
+          and vim.api.nvim_win_get_buf(clicked_win)
+        or nil
+
+      if clicked_buf and vim.bo[clicked_buf].filetype == "NvMenu" then
+        local volt_state = require("volt.state")[clicked_buf]
+        local row_clickables = volt_state and volt_state.clickables and volt_state.clickables[pos.line]
+        if row_clickables then
+          local col = pos.column - 1
+          local hit
+          for _, item in ipairs(row_clickables) do
+            if item.col_start <= col and item.col_end >= col then
+              hit = item
+              break
+            end
+          end
+          hit = hit or row_clickables[1]
+          if hit and hit.actions then
+            local action = type(hit.actions) == "table" and hit.actions.click or hit.actions
+            if type(action) == "function" then
+              action()
+            elseif type(action) == "string" then
+              vim.cmd(action)
+            end
+          end
+        end
+        if #state.bufids == 0 then
+          pcall(vim.keymap.del, "n", "<LeftMouse>")
+        end
+        return
+      end
+
+      require("menu.utils").delete_old_menus()
+      pcall(vim.keymap.del, "n", "<LeftMouse>")
+
+      if clicked_win > 0 and vim.api.nvim_win_is_valid(clicked_win) then
+        vim.schedule(function()
+          if vim.api.nvim_win_is_valid(clicked_win) then
+            vim.api.nvim_set_current_win(clicked_win)
+            if pos.line > 0 and pos.column > 0 then
+              pcall(vim.api.nvim_win_set_cursor, clicked_win, { pos.line, pos.column - 1 })
+            end
+          end
+        end)
+      end
+    end)
+  end
+
+  autocmd("BufWipeout", {
+    callback = function(event)
+      if vim.bo[event.buf].filetype ~= "NvMenu" then
+        return
+      end
+
+      vim.schedule(function()
+        if #require("menu.state").bufids == 0 then
+          vim.o.mousemoveevent = false
+          pcall(vim.keymap.del, "n", "<LeftMouse>")
+        end
+      end)
+    end,
+  })
+end
+
+local function has_url_under_cursor()
+  local word = vim.fn.expand("<cfile>")
+  return type(word) == "string" and (word:match("^https?://") ~= nil or word:match("^www%.") ~= nil)
+end
+
+local function append_separator(items)
+  if #items > 0 and items[#items].name ~= "separator" then
+    table.insert(items, { name = "separator" })
+  end
+end
+
+local function build_visual_menu(buf)
+  local modifiable = vim.bo[buf].modifiable
+  local items = {
+    { name = "Copy", cmd = schedule_keys('gv"+y', "nx"), rtxt = "y" },
+  }
+
+  if not modifiable then
+    return items
+  end
+
+  vim.list_extend(items, {
+    { name = "Cut", cmd = schedule_keys('gv"+x', "nx"), rtxt = "x" },
+    { name = "Paste", cmd = schedule_keys('gv"+P', "nx"), rtxt = "p" },
+    { name = "separator" },
+  })
+
+  if #vim.lsp.get_clients({ bufnr = buf }) > 0 then
+    table.insert(items, {
+      name = "Code Action",
+      cmd = schedule_keys("gv<leader>ca"),
+      rtxt = "<leader>ca",
+    })
+  end
+
+  vim.list_extend(items, {
+    {
+      name = "Format Selection",
+      cmd = schedule_keys("gv<leader>cf"),
+      rtxt = "<leader>cf",
+    },
+    {
+      name = "Refactor",
+      hl = "ExBlue",
+      items = {
+        { name = "Extract Function", cmd = schedule_keys("gv<leader>rf"), rtxt = "<leader>rf" },
+        { name = "Extract Function to File", cmd = schedule_keys("gv<leader>rF"), rtxt = "<leader>rF" },
+        { name = "Extract Variable", cmd = schedule_keys("gv<leader>rv"), rtxt = "<leader>rv" },
+        { name = "Inline Variable", cmd = schedule_keys("gv<leader>ri"), rtxt = "<leader>ri" },
+        { name = "Inline Function", cmd = schedule_keys("gv<leader>rI"), rtxt = "<leader>rI" },
+      },
+    },
+  })
+
+  return items
+end
+
+local function build_normal_menu(buf, line)
+  local modifiable = vim.bo[buf].modifiable
+  local items = {}
+
+  if #vim.lsp.get_clients({ bufnr = buf }) > 0 then
+    vim.list_extend(items, {
+      { name = "Go to Definition", cmd = schedule_action(Snacks.picker.lsp_definitions), rtxt = "gd" },
+      { name = "References", cmd = schedule_action(Snacks.picker.lsp_references), rtxt = "gr" },
+      {
+        name = "Go to",
+        hl = "ExBlue",
+        items = {
+          { name = "Implementation", cmd = schedule_action(Snacks.picker.lsp_implementations), rtxt = "gi" },
+          { name = "Type Definition", cmd = schedule_action(Snacks.picker.lsp_type_definitions), rtxt = "gy" },
+          { name = "Declaration", cmd = schedule_action(Snacks.picker.lsp_declarations), rtxt = "gD" },
+        },
+      },
+    })
+
+    if modifiable then
+      vim.list_extend(items, {
+        { name = "separator" },
+        {
+          name = "Rename Symbol",
+          cmd = schedule_action(vim.lsp.buf.rename),
+          rtxt = "<leader>cr",
+        },
+        {
+          name = "Code Action",
+          cmd = schedule_action(function()
+            require("code-action-menu").code_action()
+          end),
+          rtxt = "<leader>ca",
+        },
+      })
+    end
+  end
+
+  local context_items = {}
+  if line > 0 and #vim.diagnostic.get(buf, { lnum = line - 1 }) > 0 then
+    table.insert(context_items, {
+      name = "Line Diagnostics",
+      cmd = schedule_action(function()
+        vim.diagnostic.open_float({ scope = "line" })
+      end),
+      rtxt = "<leader>cd",
+    })
+  end
+
+  if has_url_under_cursor() then
+    table.insert(context_items, {
+      name = "Open Link",
+      cmd = schedule_keys("go"),
+      rtxt = "go",
+    })
+  end
+
+  if #context_items > 0 then
+    append_separator(items)
+    vim.list_extend(items, context_items)
+  end
+
+  if modifiable then
+    append_separator(items)
+    table.insert(items, { name = "Paste", cmd = schedule_keys('"+gP', "nx"), rtxt = "p" })
+  end
+
+  return items
+end
+
+local function open_context_menu(visual)
+  ensure_menu()
+  require("menu.utils").delete_old_menus()
+
+  local pos = vim.fn.getmousepos()
+  if pos.winid <= 0 or not vim.api.nvim_win_is_valid(pos.winid) then
+    return
+  end
+
+  local buf
+  if visual then
+    vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+    buf = vim.api.nvim_get_current_buf()
+  else
+    buf = vim.api.nvim_win_get_buf(pos.winid)
+    if vim.bo[buf].buftype ~= "" and #vim.lsp.get_clients({ bufnr = buf }) == 0 then
+      return
+    end
+
+    vim.api.nvim_set_current_win(pos.winid)
+    if pos.line > 0 and pos.column > 0 then
+      pcall(vim.api.nvim_win_set_cursor, pos.winid, { pos.line, pos.column - 1 })
+    end
+  end
+
+  local items = visual and build_visual_menu(buf) or build_normal_menu(buf, pos.line)
+  if #items == 0 then
+    return
+  end
+
+  vim.o.mousemoveevent = true
+  require("menu").open(items, { mouse = true })
+end
+
+map("n", "<RightMouse>", function()
+  open_context_menu(false)
+end, { desc = "Open context menu" })
+
+map("x", "<RightMouse>", function()
+  open_context_menu(true)
+end, { desc = "Open visual context menu" })
+
+if
+  vim.env.HERDR_ENV == "1"
+  and vim.env.HERDR_PANE_ID
+  and vim.env.HERDR_PANE_ID ~= ""
+  and vim.fn.executable("herdr") == 1
+then
+  local herdr_right_click_pane = false
+
+  local function set_herdr_right_click(target, wait)
+    local job = vim.system({ "herdr", "pane", "input", "--current", "--right-click", target })
+    if wait then
+      pcall(function()
+        job:wait(500)
+      end)
+    end
+  end
+
+  autocmd({ "UIEnter", "VimResume" }, {
+    callback = function()
+      herdr_right_click_pane = true
+      set_herdr_right_click("pane", false)
+    end,
+  })
+
+  autocmd({ "VimLeave", "VimSuspend" }, {
+    callback = function()
+      if not herdr_right_click_pane then
+        return
+      end
+      herdr_right_click_pane = false
+      set_herdr_right_click("herdr", true)
+    end,
+  })
+end
 
 -- #############################
 -- # Keymaps                   #

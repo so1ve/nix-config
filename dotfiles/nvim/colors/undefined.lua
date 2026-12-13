@@ -725,6 +725,15 @@ local highlights = {
   TreesitterContextLineNumberBottom = { fg = palette.fg_dim, bg = palette.bg_alt, underline = true },
   TreesitterContextSeparator = { fg = styles.float.separator.fg, bg = palette.bg_alt },
 
+  ExBlack2Bg = styles.popup.normal,
+  ExBlack2Border = { fg = palette.border, bg = palette.bg_alt },
+  ExBlack3Bg = { fg = palette.fg, bg = palette.selection },
+  ExLightGrey = { fg = palette.fg },
+  ExRed = { fg = palette.red },
+  ExYellow = { fg = palette.yellow },
+  ExBlue = { fg = palette.blue },
+  ExGreen = { fg = palette.green },
+
   MiniTablineIconAzureCurrent = { fg = palette.blue, bg = palette.selection },
   MiniTablineIconAzureInactive = { fg = palette.blue, bg = palette.bg_dark },
   MiniTablineIconBlueCurrent = { fg = palette.blue, bg = palette.selection },
