@@ -10,6 +10,11 @@
       {
         imports = [ inputs.agenix.nixosModules.default ];
 
+        nixpkgs.overlays = [
+          (import ../../../pkgs/age-overlay.nix)
+          inputs.agenix.overlays.default
+        ];
+
         age.identityPaths = [ "/home/${username}/.config/agenix/identity" ];
       };
 
@@ -27,13 +32,11 @@
         age.identityPaths = [ "${config.xdg.configHome}/agenix/identity" ];
 
         home.packages = [
-          inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+          pkgs.age
+          pkgs.agenix
         ];
 
-        home.shellAliases = {
-          age = "agenix -i ~/.config/agenix/identity";
-          ae = "age -e";
-        };
+        home.shellAliases.ae = "agenix -i ~/.config/agenix/identity -e";
       };
   };
 }

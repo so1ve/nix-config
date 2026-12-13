@@ -9,7 +9,7 @@ let
   inherit (lib) mkOption types;
 
   system = "x86_64-linux";
-  pkgs = inputs.nixpkgs.legacyPackages.${system};
+  pkgs = inputs.nixpkgs.legacyPackages.${system}.extend (import ../../pkgs/age-overlay.nix);
   cfg = config.ray.uptarn;
 
   nodeType = types.submodule {
@@ -274,7 +274,7 @@ let
       cfg.package
       pkgs.coreutils
       pkgs.gnused
-      pkgs.rage
+      pkgs.age
     ];
     text = ''
       set -euo pipefail
@@ -296,7 +296,7 @@ let
           identity="''${AGENIX_IDENTITY:-$HOME/.config/agenix/identity}"
           token_tmp="$(mktemp)"
           chmod 600 "$token_tmp"
-          rage -d -i "$identity" ${lib.escapeShellArg (toString cfg.secretFile)} \
+          age -d -i "$identity" ${lib.escapeShellArg (toString cfg.secretFile)} \
             | sed -n 's/^admin_token:[[:space:]]*//p' \
             | tr -d "\"'\r" \
             > "$token_tmp"
