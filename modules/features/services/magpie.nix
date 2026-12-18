@@ -33,7 +33,6 @@
           wants = [ "network-online.target" ];
           after = [ "network-online.target" ];
           path = [
-            pkgs.so1ve.antigravity-cli
             pkgs.bash
             pkgs.curl
           ];

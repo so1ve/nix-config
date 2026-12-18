@@ -7,8 +7,8 @@
       {
         home = {
           packages = [
+            pkgs.so1ve.antigravity-app
             pkgs.so1ve.antigravity-cli
-            pkgs.so1ve.antigravity-hub
           ];
           file.".gemini/AGENTS.md".source = mkDotfilesSource "agents/AGENTS.md";
         };

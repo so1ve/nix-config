@@ -16,9 +16,14 @@
             alsa.enable = true;
             alsa.support32Bit = true;
             pulse.enable = true;
-            wireplumber.extraConfig."50-bluetooth-no-autoswitch" = {
+            wireplumber.extraConfig."50-bluetooth" = {
               "wireplumber.settings" = {
                 "bluetooth.autoswitch-to-headset-profile" = false;
+              };
+              "monitor.bluez.properties" = {
+                # High-bitrate dual-channel SBC-XQ causes packet drops on this
+                # adapter and interferes with multipoint headsets.
+                "bluez5.enable-sbc-xq" = false;
               };
             };
           };

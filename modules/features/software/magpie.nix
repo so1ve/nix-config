@@ -12,10 +12,7 @@
         };
 
         Service = {
-          ExecStart = pkgs.writeShellScript "start-magpie" ''
-            export PATH="${pkgs.so1ve.antigravity-cli}/bin:$PATH"
-            exec ${pkgs.so1ve.magpie}/bin/magpie serve --web
-          '';
+          ExecStart = "${pkgs.so1ve.magpie}/bin/magpie serve --web";
           Restart = "on-failure";
           RestartSec = 2;
         };
