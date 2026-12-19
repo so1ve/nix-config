@@ -234,6 +234,7 @@
       _:
       {
         config,
+        inputs,
         lib,
         mkDotfilesSource,
         pkgs,
@@ -291,6 +292,7 @@
 
         programs.pi-coding-agent = {
           enable = true;
+          package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi;
           context = mkDotfilesSource "agents/AGENTS.md";
           extraPackages = with pkgs; [
             git
