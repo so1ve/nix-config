@@ -14,6 +14,19 @@
         };
       };
 
+    "software/gemini-desktop" = {
+      nixos = _: _: {
+        services.gnome.at-spi2-core.enable = true;
+      };
+
+      home =
+        _:
+        { pkgs, ... }:
+        {
+          home.packages = [ pkgs.so1ve.gemini-desktop-linux ];
+        };
+    };
+
     "software/claude-code" = {
       # depend on magpie for model routing
       requires.allOf = [ "software/magpie" ];
@@ -246,6 +259,7 @@
         # it once and then leaves it alone; a store symlink would make magpie
         # fail with "read-only file system".
         seedSettings = {
+          "$schema" = "https://pi.dev/schemas/settings.schema.json";
           defaultModel = "gpt-5.6-sol";
           defaultProvider = "openai-codex";
           defaultThinkingLevel = "max";
@@ -261,22 +275,21 @@
             "npm:@gotgenes/pi-subagents-worktrees"
             "npm:@juicesharp/rpiv-ask-user-question"
             "npm:@narumitw/pi-btw"
+            "npm:@narumitw/pi-lsp"
             "npm:@narumitw/pi-plan-mode"
+            "npm:@narumitw/pi-statusline"
             "npm:@narumitw/pi-usage"
             "npm:@upstash/context7-pi"
             "npm:pi-codex-goal"
             "npm:pi-draft-history"
-            "npm:pi-workspace-sessions"
-            "npm:pi-markdown-preview"
             "npm:pi-mcp-adapter"
-            "npm:pi-nano-context"
+            "npm:pi-notify"
             "npm:pi-openai-api-models-sync"
             "npm:pi-simplify"
-            "npm:pi-smart-fetch"
             "npm:pi-tool-display"
             "npm:pi-web-access"
             "npm:pi-workspace-history"
-            "npm:pi-wtf"
+            "npm:pi-workspace-sessions"
           ];
         };
       in
@@ -299,12 +312,6 @@
             nodejs
           ];
           keybindings = {
-            "app.exit" = [
-              "ctrl+c"
-              "ctrl+d"
-            ];
-            # Disable pi's builtin keybinding to avoid conflict with pi-parallel-sessions
-            "app.session.rename" = [ ];
             "tui.editor.historyNext" = [ "ctrl+n" ];
             "tui.editor.historyPrevious" = [ "ctrl+p" ];
           };
