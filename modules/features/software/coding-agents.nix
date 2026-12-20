@@ -282,7 +282,6 @@
             "npm:@upstash/context7-pi"
             "npm:pi-codex-goal"
             "npm:pi-draft-history"
-            "npm:pi-mcp-adapter"
             "npm:pi-notify"
             "npm:pi-openai-api-models-sync"
             "npm:pi-simplify"

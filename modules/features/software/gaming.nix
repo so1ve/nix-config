@@ -10,17 +10,34 @@
             runtimeInputs = [ pkgs.procps ];
             text = builtins.readFile ./gaming/endfield-wrap.sh;
           };
+
+          # Keep the lsfg-vk implicit Vulkan layer opt-in (ENABLE_LSFGVK=1) so it
+          # does not inject into unrelated Vulkan processes (QQ, Etch, launchers).
+          lsfgVkOptIn =
+            pkgs.runCommand "lsfg-vk-opt-in"
+              {
+                nativeBuildInputs = [ pkgs.jq ];
+                inherit (pkgs.lsfg-vk) meta;
+              }
+              ''
+                mkdir -p "$out/bin" "$out/lib" "$out/share/vulkan/implicit_layer.d"
+                ln -s "${pkgs.lsfg-vk}/bin/"* "$out/bin/"
+                ln -s "${pkgs.lsfg-vk}/lib/"* "$out/lib/"
+                jq '.layer.enable_environment = { "ENABLE_LSFGVK": "1" }' \
+                  "${pkgs.lsfg-vk}/share/vulkan/implicit_layer.d/VkLayer_LSFGVK_frame_generation.json" \
+                  > "$out/share/vulkan/implicit_layer.d/VkLayer_LSFGVK_frame_generation.json"
+              '';
         in
         {
           boot.kernelModules = [ "ntsync" ];
 
           environment.systemPackages = with pkgs; [
             endfieldWrap
-            lsfg-vk
+            lsfgVkOptIn
             lsfg-vk-ui
           ];
 
-          hardware.graphics.extraPackages = [ pkgs.lsfg-vk ];
+          hardware.graphics.extraPackages = [ lsfgVkOptIn ];
 
           programs = {
             gamemode.enable = true;
@@ -28,7 +45,7 @@
 
             steam = {
               enable = true;
-              extraPackages = [ pkgs.lsfg-vk ];
+              extraPackages = [ lsfgVkOptIn ];
               extraCompatPackages = with pkgs; [
                 dwproton-bin
                 proton-ge-bin

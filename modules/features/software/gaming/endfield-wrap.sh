@@ -1,5 +1,3 @@
-export DISABLE_LSFGVK="${DISABLE_LSFGVK:-1}"
-
 LOG="/tmp/endfield-wrap.log"
 : > "$LOG"
 

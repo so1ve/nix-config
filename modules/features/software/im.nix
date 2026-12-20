@@ -18,27 +18,12 @@
 
     "software/qq".home =
       _:
+      { osConfig, ... }:
       {
-        lib,
-        osConfig,
-        pkgs,
-        ...
-      }:
-      let
-        # Disable the global lsfg-vk implicit Vulkan layer; it segfaults QQ's
-        # ANGLE Vulkan GPU process and forces a fallback that breaks screen share.
-        qqLauncher = pkgs.writeShellScriptBin "linuxqq-wayland-fix" ''
-          export DISABLE_LSFGVK="''${DISABLE_LSFGVK:-1}"
-          exec ${osConfig.programs.linuxqq-wayland-fix.package}/bin/linuxqq-wayland-fix "$@"
-        '';
-      in
-      {
-        home.packages = [ qqLauncher ];
-
         xdg.desktopEntries.qq = {
           name = "QQ";
           comment = "QQ";
-          exec = "${lib.getExe qqLauncher} %U";
+          exec = "${osConfig.programs.linuxqq-wayland-fix.package}/bin/linuxqq-wayland-fix %U";
           icon = "qq";
           terminal = false;
           categories = [ "Network" ];
