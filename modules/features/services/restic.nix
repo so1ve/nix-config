@@ -1,15 +1,61 @@
 { lib, ... }:
 
+let
+  volumePolicyType = lib.types.submodule {
+    options = {
+      exclude = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Exclude patterns relative to the volume.";
+      };
+
+      requiredFiles = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Files that must exist and be nonempty before backing up.";
+      };
+    };
+  };
+in
 {
   ray.features."services/restic" = {
+    multiple = true;
+
     requires = settings: {
-      allOf = [ "security/agenix" ] ++ lib.optional (settings.podman != null) "virtualisation/podman";
+      allOf = [
+        "security/agenix"
+      ]
+      ++ lib.optional (settings.podman.all || settings.podman.volumes != { }) "virtualisation/podman";
     };
 
     options = {
       mountPoint = lib.mkOption {
-        type = lib.types.str;
+        type = lib.types.nullOr lib.types.str;
+        default = null;
         description = "NFS mount point that holds the Restic repository.";
+      };
+
+      repository = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Direct Restic repository URL (mutually exclusive with mountPoint).";
+      };
+
+      rcloneConfigSecret = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Declared agenix secret containing the rclone configuration.";
+      };
+
+      rcloneOptions = lib.mkOption {
+        type = lib.types.attrsOf (
+          lib.types.oneOf [
+            lib.types.str
+            lib.types.bool
+          ]
+        );
+        default = { };
+        description = "Rclone options passed to Restic via RCLONE_* environment variables.";
       };
 
       passwordSecret = lib.mkOption {
@@ -18,10 +64,26 @@
         description = "Declared agenix secret containing the Restic repository password.";
       };
 
+      compression = lib.mkOption {
+        type = lib.types.enum [
+          "auto"
+          "max"
+          "off"
+        ];
+        default = "auto";
+        description = "Restic backup compression mode.";
+      };
+
       paths = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
-        description = "Additional directories to back up.";
+        description = "Directories to back up.";
+      };
+
+      requiredFiles = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Files that must exist and be nonempty before backing up.";
       };
 
       exclude = lib.mkOption {
@@ -42,33 +104,23 @@
         description = "Retention options passed to restic forget.";
       };
 
-      podman = lib.mkOption {
-        type = lib.types.nullOr (
-          lib.types.attrsOf (
-            lib.types.submodule {
-              options = {
-                exclude = lib.mkOption {
-                  type = lib.types.listOf lib.types.str;
-                  default = [ ];
-                  description = "Exclude patterns relative to the volume.";
-                };
+      podman = {
+        all = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = "Back up all declared Podman volumes on the host.";
+        };
 
-                requiredFiles = lib.mkOption {
-                  type = lib.types.listOf lib.types.str;
-                  default = [ ];
-                  description = "Files that must exist and be nonempty before backing up.";
-                };
-              };
-            }
-          )
-        );
-        default = null;
-        description = "Back up all declared Podman volumes with optional settings per volume.";
+        volumes = lib.mkOption {
+          type = lib.types.attrsOf volumePolicyType;
+          default = { };
+          description = "Declared Podman volumes to back up, with optional per-volume settings.";
+        };
       };
     };
 
     nixos =
-      { settings, ... }:
+      { name, settings }:
       {
         config,
         featureEnabled,
@@ -78,41 +130,75 @@
       let
         inherit (settings) mountPoint;
         host = config.networking.hostName;
-        unit = "restic-backups-${host}";
+        unit = "restic-backups-${name}";
         runtime = "/run/${unit}";
         exports = "${runtime}/sqlite";
         secret = settings.passwordSecret;
-        volumes = if settings.podman == null then { } else config.virtualisation.quadlet.volumes;
+        repository = if mountPoint != null then "${mountPoint}/restic" else settings.repository;
+        hasPodman = settings.podman.all || settings.podman.volumes != { };
+        declaredVolumes = if hasPodman then config.virtualisation.quadlet.volumes else { };
+        selectedVolumes =
+          if settings.podman.all then
+            declaredVolumes
+          else
+            lib.getAttrs (builtins.attrNames settings.podman.volumes) declaredVolumes;
         volumeData = volume: "/var/lib/containers/storage/volumes/${volume.podmanName}/_data";
-        paths = settings.paths ++ map volumeData (builtins.attrValues volumes);
+        paths = settings.paths ++ map volumeData (builtins.attrValues selectedVolumes);
         volumePolicyPaths =
           key:
           builtins.concatLists (
             lib.mapAttrsToList (
-              name: policy: map (path: "${volumeData volumes.${name}}/${path}") policy.${key}
-            ) (if settings.podman == null then { } else settings.podman)
+              volumeName: policy: map (path: "${volumeData declaredVolumes.${volumeName}}/${path}") policy.${key}
+            ) settings.podman.volumes
           );
         exclude = settings.exclude ++ volumePolicyPaths "exclude";
+        requiredFiles = settings.requiredFiles ++ volumePolicyPaths "requiredFiles";
         snapshotConfig = pkgs.writeText "${unit}-sqlite.json" (
           builtins.toJSON {
-            roots = lib.filter (path: path != mountPoint && !lib.hasPrefix "${mountPoint}/" path) paths;
+            roots =
+              if mountPoint == null then
+                paths
+              else
+                lib.filter (path: path != mountPoint && !lib.hasPrefix "${mountPoint}/" path) paths;
             ignoredDirectories = exclude;
           }
         );
+        rcloneWrapper = pkgs.writeShellApplication {
+          name = "restic-rclone-${name}";
+          runtimeInputs = [
+            pkgs.coreutils
+            pkgs.rclone
+          ];
+          text = ''
+            umask 077
+            tmp=$(mktemp)
+            trap 'rm -f "$tmp"' EXIT
+            install -m 0600 ${lib.escapeShellArg config.age.secrets.${settings.rcloneConfigSecret}.path} "$tmp"
+            export RCLONE_CONFIG="$tmp"
+            rclone "$@"
+          '';
+        };
       in
       {
-        services.restic.backups.${host} = {
-          repository = "${mountPoint}/restic";
+        assertions = [
+          {
+            assertion = (settings.mountPoint != null) != (settings.repository != null);
+            message = "services/restic (${name}): set exactly one of mountPoint or repository";
+          }
+        ];
+
+        services.restic.backups.${name} = {
+          inherit repository exclude;
+          inherit (settings) pruneOpts;
           passwordFile = config.age.secrets.${secret}.path;
           initialize = true;
-          inherit exclude;
-          inherit (settings) pruneOpts;
           paths = paths ++ [ exports ];
           timerConfig = {
             OnCalendar = settings.schedule;
             Persistent = true;
           };
           extraBackupArgs = [
+            "--compression=${settings.compression}"
             "--one-file-system"
             "--exclude-caches"
             "--exclude-file=${runtime}/sqlite-excludes"
@@ -121,35 +207,40 @@
             #!${pkgs.runtimeShell}
             set -euo pipefail
             umask 077
+            ${lib.optionalString (mountPoint != null) ''
 
-            if ! source=$(${lib.getExe' pkgs.util-linux "findmnt"} -rn -t nfs,nfs4 -o SOURCE --target ${lib.escapeShellArg mountPoint}) \
-              || [[ "$source" != ${lib.escapeShellArg config.fileSystems.${mountPoint}.device} ]]; then
-              echo "Expected the configured NFS export at "${lib.escapeShellArg mountPoint} >&2
-              exit 1
-            fi
-
+              if ! source=$(${lib.getExe' pkgs.util-linux "findmnt"} -rn -t nfs,nfs4 -o SOURCE --target ${lib.escapeShellArg mountPoint}) \
+                || [[ "$source" != ${lib.escapeShellArg config.fileSystems.${mountPoint}.device} ]]; then
+                echo "Expected the configured NFS export at "${lib.escapeShellArg mountPoint} >&2
+                exit 1
+              fi
+            ''}
             ${lib.concatMapStringsSep "\n" (path: "test -d ${lib.escapeShellArg path}") paths}
-            ${lib.concatMapStringsSep "\n" (path: "test -s ${lib.escapeShellArg path}") (
-              volumePolicyPaths "requiredFiles"
-            )}
+            ${lib.concatMapStringsSep "\n" (path: "test -s ${lib.escapeShellArg path}") requiredFiles}
             ${lib.getExe pkgs.python3} ${./restic/snapshot-sqlite.py} \
               ${snapshotConfig} ${exports} ${runtime}/sqlite-excludes
           '';
           runCheck = true;
+        }
+        // lib.optionalAttrs (settings.rcloneConfigSecret != null) {
+          extraOptions = [ "rclone.program=${lib.getExe rcloneWrapper}" ];
+        }
+        // lib.optionalAttrs (settings.rcloneOptions != { }) {
+          inherit (settings) rcloneOptions;
         };
 
         systemd.services.${unit} = {
+          serviceConfig.RuntimeDirectoryMode = "0700";
+        }
+        // lib.optionalAttrs (mountPoint != null) {
           unitConfig.RequiresMountsFor = [ mountPoint ];
-          serviceConfig = {
-            RuntimeDirectoryMode = "0700";
-          };
         };
       }
       // lib.optionalAttrs (featureEnabled "services/uptarn-agent") {
         ray.uptarn.timerJobs = [
           {
-            key = "restic";
-            label = "${host} Restic";
+            key = "restic-${name}";
+            label = "${host} Restic (${name})";
             unit = "${unit}.service";
             timer = "${unit}.timer";
             inherit (settings) schedule;
