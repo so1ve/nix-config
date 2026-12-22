@@ -40,6 +40,7 @@ in
       };
 
       packages = [
+        pkgs.svelte-language-server
         pkgs.vtsls
         pkgs.vue-language-server
       ];

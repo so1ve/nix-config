@@ -1197,11 +1197,11 @@
         "nixpkgs": "nixpkgs_9"
       },
       "locked": {
-        "lastModified": 1796989775,
-        "narHash": "sha256-Fah5hlx1Y8Ntp7XtpmkrcMFE4hL3bnjiu/N2ecSp8Q4=",
+        "lastModified": 1797944817,
+        "narHash": "sha256-VFbwl/5OWpJbMhB4996e5FwlzkSx5OQHbg7eYUNA2Cg=",
         "owner": "so1ve",
         "repo": "relvi",
-        "rev": "a7b47516f4cdda2748d08a31e4cfebb78d74bb02",
+        "rev": "222199ed41327ceaf69d022ee2faa3359154bc06",
         "type": "github"
       },
       "original": {
