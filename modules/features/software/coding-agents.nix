@@ -104,6 +104,10 @@
                 input = "yanhekit";
                 subdir = "skills";
               };
+              alkin = {
+                input = "alkin";
+                subdir = "skills";
+              };
               ugoku = {
                 input = "ugoku";
                 subdir = "skills";

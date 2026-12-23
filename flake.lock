@@ -48,11 +48,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798050952,
-        "narHash": "sha256-sWEPvKj7dKU73SUjEm4IZxK/cF9ESoFOok7wtBhxbLc=",
+        "lastModified": 1798053285,
+        "narHash": "sha256-Gw/msBhoGLrriuj0ci/14KukFHfjwYt0Mu0iZJicpCo=",
         "ref": "refs/heads/main",
-        "rev": "aff6b586479ba6a6aec36a543ef427d802e70e86",
-        "revCount": 40,
+        "rev": "a42941de62ce85d69a0b48f3aec3d6963bc24575",
+        "revCount": 41,
         "type": "git",
         "url": "ssh://git@github.com/ekesti/alkin"
       },
