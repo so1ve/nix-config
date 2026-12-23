@@ -171,11 +171,15 @@ in
           ];
           text = ''
             umask 077
-            tmp=$(mktemp)
-            trap 'rm -f "$tmp"' EXIT
-            install -m 0600 ${lib.escapeShellArg config.age.secrets.${settings.rcloneConfigSecret}.path} "$tmp"
-            export RCLONE_CONFIG="$tmp"
-            rclone "$@"
+            dir="''${RESTIC_CACHE_DIR:-/tmp}"
+            mkdir -p "$dir"
+            conf="$dir/rclone.conf"
+            install -m 0600 ${
+              lib.escapeShellArg config.age.secrets.${settings.rcloneConfigSecret}.path
+            } "$conf.$$"
+            mv -f "$conf.$$" "$conf"
+            export RCLONE_CONFIG="$conf"
+            exec rclone "$@"
           '';
         };
       in
