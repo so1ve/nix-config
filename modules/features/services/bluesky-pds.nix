@@ -55,11 +55,13 @@
       {
         config,
         featureEnabled,
+        pkgs,
         ...
       }:
       {
         services.bluesky-pds = {
           enable = true;
+          package = pkgs.so1ve.bluesky-pds;
           pdsadmin.enable = true;
           goat.enable = true;
           environmentFiles = [ config.age.secrets.${settings.environmentSecret}.path ];
@@ -72,6 +74,7 @@
             PDS_CRAWLERS = settings.crawlers;
             PDS_BLOB_UPLOAD_LIMIT = settings.blobUploadLimit;
             PDS_RECOVERY_DID_KEY = settings.recoveryDidKey;
+            PDS_SPACES_MIGRATION_JITTER_WINDOW_MS = "0";
           };
         };
 
