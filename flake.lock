@@ -40,6 +40,27 @@
         "type": "github"
       }
     },
+    "alkin": {
+      "inputs": {
+        "js-toolchain-overlay": "js-toolchain-overlay",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798050952,
+        "narHash": "sha256-sWEPvKj7dKU73SUjEm4IZxK/cF9ESoFOok7wtBhxbLc=",
+        "ref": "refs/heads/main",
+        "rev": "aff6b586479ba6a6aec36a543ef427d802e70e86",
+        "revCount": 40,
+        "type": "git",
+        "url": "ssh://git@github.com/ekesti/alkin"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/ekesti/alkin"
+      }
+    },
     "biternet": {
       "inputs": {
         "nixpkgs": [
@@ -673,6 +694,27 @@
         "type": "github"
       }
     },
+    "js-toolchain-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "alkin",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797966090,
+        "narHash": "sha256-qv37pxK9m3IM3EBI1AYmNLLav05yqV4uqIWDkzljkQs=",
+        "owner": "so1ve",
+        "repo": "js-toolchain-overlay",
+        "rev": "bf2f99b8102759d0ab3eb07f02b0f4dddd1410e7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "so1ve",
+        "repo": "js-toolchain-overlay",
+        "type": "github"
+      }
+    },
     "latchshot": {
       "inputs": {
         "nixpkgs": "nixpkgs_3"
@@ -1214,6 +1256,7 @@
       "inputs": {
         "agenix": "agenix",
         "agent-skills": "agent-skills",
+        "alkin": "alkin",
         "biternet": "biternet",
         "biternet-go": "biternet-go",
         "bootvine": [

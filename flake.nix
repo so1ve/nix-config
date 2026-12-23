@@ -47,6 +47,10 @@
       url = "github:Kyure-A/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    alkin = {
+      url = "git+ssh://git@github.com/ekesti/alkin";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     biternet = {
       url = "github:bitoolkit/biternet";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -79,6 +79,12 @@ in
 
       firn.url = "github:so1ve/firn";
 
+      # private: fetched over SSH with the user's key (a github: URL would need a GitHub token in nix.conf)
+      alkin = {
+        url = "git+ssh://git@github.com/ekesti/alkin";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
       mx2tg.url = "github:so1ve/mx2tg";
 
       uptarn.url = "github:so1ve/uptarn";
